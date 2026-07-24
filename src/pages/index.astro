@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
+	<body>
+		<Header />
+		<main>
+			<section class="intro"><p class="eyebrow">个人空间</p><h1>你好，我是这里的作者。</h1><p>用文字记录值得记住的想法、学习与日常。</p><a class="button" href="/blog">阅读全部文章</a></section>
+			<section><div class="section-title"><h2>最新文章</h2><a href="/blog">查看全部 →</a></div><ul>
+				{posts.map((post) => <li><article><p class="date"><FormattedDate date={post.data.pubDate} /></p><h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3><p>{post.data.description}</p><div class="tags">{post.data.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}</div></article></li>)}
+			</ul></section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.intro { padding: 5rem 0 4rem; max-width: 42rem; } .eyebrow { color: rgb(var(--accent)); font-weight: 700; } h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); margin: .25rem 0 1rem; } .button { display: inline-block; margin-top: 1rem; padding: .7rem 1rem; background: rgb(var(--accent)); border-radius: .4rem; color: white; text-decoration: none; } .section-title { display:flex; align-items:center; justify-content:space-between; } ul { padding:0; list-style:none; } li { border-top:1px solid rgba(var(--gray), .35); } article { padding:1.4rem 0; } h3 { margin:.2rem 0; } h3 a { color:rgb(var(--black)); text-decoration:none; } .date { color:rgb(var(--gray)); margin:0; font-size:.9rem; } .tags { display:flex; flex-wrap:wrap; gap:.5rem; } .tags a { color:rgb(var(--accent)); font-size:.9rem; text-decoration:none; }
+</style>

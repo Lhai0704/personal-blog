@@ -1,0 +1,8 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+<!doctype html>
+<html lang="zh-CN"><head><BaseHead title={`关于 | ${SITE_TITLE}`} description={SITE_DESCRIPTION} /></head><body><Header /><main><h1>关于我</h1><p>你好，欢迎来到我的个人博客。</p><p>这里记录我的思考、学习笔记和生活片段。你可以将这段文字替换成自己的介绍。</p></main><Footer /></body></html>

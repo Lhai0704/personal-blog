@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+export async function getStaticPaths() { const posts = await getCollection('blog'); return [...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => ({ params: { tag }, props: { tag } })); }
+const { tag } = Astro.props;
+const posts = (await getCollection('blog')).filter((post) => post.data.tags.includes(tag)).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+<!doctype html><html lang="zh-CN"><head><BaseHead title={`#${tag} | ${SITE_TITLE}`} description={`“${tag}” 标签下的文章`} /></head><body><Header /><main><p><a href="/tags">← 全部标签</a></p><h1>#{tag}</h1><ul>{posts.map((post) => <li><p><FormattedDate date={post.data.pubDate} /></p><h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2><p>{post.data.description}</p></li>)}</ul></main><Footer /></body></html>
+<style>ul{padding:0;list-style:none}li{padding:1.2rem 0;border-top:1px solid rgba(var(--gray),.35)}li p{margin:.35rem 0;color:rgb(var(--gray))}h2{margin:0}h2 a{color:rgb(var(--black));text-decoration:none}</style>
