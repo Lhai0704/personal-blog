@@ -1,9 +1,40 @@
 ---
+import { SITE_TITLE } from '../consts';
 const today = new Date();
 ---
 
-<footer>&copy; {today.getFullYear()} 我的博客。由 Astro 与 Cloudflare Pages 驱动。</footer>
+<footer>
+	<div class="footer-inner">
+		<p><span aria-hidden="true">✦</span> {SITE_TITLE}</p>
+		<p>&copy; {today.getFullYear()} · 由 Astro 与 Cloudflare Pages 驱动</p>
+	</div>
+</footer>
 
 <style>
-	footer { padding: 2em 1em 6em; background: linear-gradient(var(--gray-gradient)) no-repeat; color: rgb(var(--gray)); text-align: center; }
+	footer {
+		padding: 0 20px 36px;
+		color: var(--ink-soft);
+		font-size: 0.85rem;
+	}
+
+	.footer-inner {
+		display: flex;
+		width: min(var(--shell), 100%);
+		margin: 0 auto;
+		padding-top: 22px;
+		border-top: 1px solid var(--line);
+		justify-content: space-between;
+		gap: 20px;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	@media (max-width: 640px) {
+		.footer-inner {
+			flex-direction: column;
+			gap: 4px;
+		}
+	}
 </style>

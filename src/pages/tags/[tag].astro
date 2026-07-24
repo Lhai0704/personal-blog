@@ -5,9 +5,129 @@ import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_TITLE } from '../../consts';
-export async function getStaticPaths() { const posts = await getCollection('blog'); return [...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => ({ params: { tag }, props: { tag } })); }
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog');
+	return [...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => ({
+		params: { tag },
+		props: { tag },
+	}));
+}
+
 const { tag } = Astro.props;
-const posts = (await getCollection('blog')).filter((post) => post.data.tags.includes(tag)).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = (await getCollection('blog'))
+	.filter((post) => post.data.tags.includes(tag))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
-<!doctype html><html lang="zh-CN"><head><BaseHead title={`#${tag} | ${SITE_TITLE}`} description={`“${tag}” 标签下的文章`} /></head><body><Header /><main><p><a href="/tags">← 全部标签</a></p><h1>#{tag}</h1><ul>{posts.map((post) => <li><p><FormattedDate date={post.data.pubDate} /></p><h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2><p>{post.data.description}</p></li>)}</ul></main><Footer /></body></html>
-<style>ul{padding:0;list-style:none}li{padding:1.2rem 0;border-top:1px solid rgba(var(--gray),.35)}li p{margin:.35rem 0;color:rgb(var(--gray))}h2{margin:0}h2 a{color:rgb(var(--black));text-decoration:none}</style>
+
+<!doctype html>
+<html lang="zh-CN">
+	<head><BaseHead title={`#${tag} | ${SITE_TITLE}`} description={`“${tag}” 标签下的文章`} /></head>
+	<body>
+		<Header />
+		<main>
+			<header class="tag-hero card">
+				<a href="/tags">← 全部标签</a>
+				<p class="eyebrow">Topic archive</p>
+				<h1>#{tag}</h1>
+				<p>共收录 {posts.length} 篇文章</p>
+			</header>
+			<section class="tag-posts" aria-label={`${tag}标签下的文章`}>
+				{
+					posts.map((post, index) => (
+						<article class="card">
+							<span class="index">{String(index + 1).padStart(2, '0')}</span>
+							<div>
+								<p class="date"><FormattedDate date={post.data.pubDate} /></p>
+								<h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+								<p>{post.data.description}</p>
+							</div>
+							<a class="arrow" href={`/blog/${post.id}/`} aria-label={`阅读《${post.data.title}》`}>↗</a>
+						</article>
+					))
+				}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.tag-hero {
+		margin-bottom: 22px;
+		padding: clamp(28px, 5vw, 50px);
+		background: linear-gradient(135deg, var(--mint), var(--surface));
+	}
+
+	.tag-hero > a {
+		display: inline-block;
+		margin-bottom: 30px;
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.tag-hero > p:last-child {
+		margin: 10px 0 0;
+		color: var(--ink-soft);
+	}
+
+	.tag-posts {
+		display: grid;
+		gap: 14px;
+	}
+
+	.tag-posts article {
+		display: grid;
+		grid-template-columns: 42px minmax(0, 1fr) 36px;
+		gap: 16px;
+		padding: 26px;
+		align-items: start;
+		transition: transform 160ms ease;
+	}
+
+	.tag-posts article:hover {
+		transform: translateX(4px);
+	}
+
+	.index,
+	.date {
+		color: var(--ink-soft);
+		font-family: ui-monospace, monospace;
+		font-size: 0.74rem;
+	}
+
+	.date {
+		margin: 0 0 5px;
+	}
+
+	h2 {
+		font-size: 1.35rem;
+	}
+
+	h2 a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.tag-posts article div > p:last-child {
+		margin: 8px 0 0;
+		color: var(--ink-soft);
+		font-size: 0.9rem;
+	}
+
+	.arrow {
+		text-decoration: none;
+	}
+
+	@media (max-width: 520px) {
+		.tag-posts article {
+			grid-template-columns: 28px minmax(0, 1fr);
+			padding: 20px;
+		}
+
+		.arrow {
+			display: none;
+		}
+	}
+</style>

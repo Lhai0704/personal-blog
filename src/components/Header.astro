@@ -3,23 +3,147 @@ import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
 
-<header>
+<header class="site-header">
 	<nav aria-label="主导航">
-		<h2><a href="/">{SITE_TITLE}</a></h2>
-		<div class="internal-links">
-			<HeaderLink href="/">首页</HeaderLink>
-			<HeaderLink href="/blog">文章</HeaderLink>
-			<HeaderLink href="/tags">标签</HeaderLink>
-			<HeaderLink href="/about">关于</HeaderLink>
+		<a class="brand" href="/" aria-label={`${SITE_TITLE}首页`}>
+			<span class="brand-mark" aria-hidden="true">✦</span>
+			<span>{SITE_TITLE}</span>
+		</a>
+		<div class="header-actions">
+			<div class="internal-links">
+				<HeaderLink href="/">首页</HeaderLink>
+				<HeaderLink href="/blog">文章</HeaderLink>
+				<HeaderLink href="/tags">标签</HeaderLink>
+				<HeaderLink href="/about">关于</HeaderLink>
+			</div>
+			<button class="theme-toggle" type="button" aria-label="切换深色模式">
+				<span class="theme-icon" aria-hidden="true">☾</span>
+			</button>
 		</div>
 	</nav>
 </header>
 
+<script>
+	const root = document.documentElement;
+	const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+	const icon = toggle?.querySelector<HTMLElement>('.theme-icon');
+
+	function updateIcon() {
+		if (icon) icon.textContent = root.dataset.theme === 'dark' ? '☀' : '☾';
+	}
+
+	updateIcon();
+	toggle?.addEventListener('click', () => {
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		localStorage.setItem('theme', next);
+		updateIcon();
+	});
+</script>
+
 <style>
-	header { margin: 0; padding: 0 1em; background: white; box-shadow: 0 2px 8px rgba(var(--black), 5%); }
-	h2 { margin: 0; font-size: 1em; }
-	h2 a, h2 a.active { text-decoration: none; }
-	nav { display: flex; align-items: center; justify-content: space-between; }
-	nav a { padding: 1em 0.5em; color: var(--black); border-bottom: 4px solid transparent; text-decoration: none; }
-	nav a.active { border-bottom-color: var(--accent); }
+	.site-header {
+		position: sticky;
+		z-index: 20;
+		top: 0;
+		padding: 12px 20px;
+		border-bottom: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
+		background: color-mix(in srgb, var(--page) 82%, transparent);
+		backdrop-filter: blur(18px);
+	}
+
+	nav {
+		display: flex;
+		width: min(var(--shell), 100%);
+		margin: 0 auto;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.brand,
+	.header-actions,
+	.internal-links {
+		display: flex;
+		align-items: center;
+	}
+
+	.brand {
+		gap: 10px;
+		color: var(--ink);
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.brand-mark {
+		display: grid;
+		width: 34px;
+		height: 34px;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--mint);
+		color: var(--accent-strong);
+	}
+
+	.header-actions {
+		gap: 12px;
+	}
+
+	.internal-links {
+		gap: 4px;
+	}
+
+	.internal-links :global(a) {
+		padding: 0.48rem 0.72rem;
+		border-radius: 999px;
+		color: var(--ink-soft);
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.internal-links :global(a:hover),
+	.internal-links :global(a.active) {
+		background: var(--surface);
+		color: var(--ink);
+	}
+
+	.theme-toggle {
+		display: grid;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		place-items: center;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		background: var(--surface);
+		cursor: pointer;
+	}
+
+	.theme-toggle:hover {
+		background: var(--surface-soft);
+	}
+
+	@media (max-width: 640px) {
+		.site-header {
+			padding: 10px 12px;
+		}
+
+		.brand span:last-child {
+			display: none;
+		}
+
+		.header-actions {
+			gap: 6px;
+		}
+
+		.internal-links :global(a) {
+			padding-inline: 0.55rem;
+		}
+
+		.internal-links :global(a:first-child) {
+			display: none;
+		}
+	}
 </style>
