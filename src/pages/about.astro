@@ -1,179 +1,21 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection, render } from 'astro:content';
+import BlogArticle from '../layouts/BlogArticle.astro';
+
+const [about] = await getCollection('about');
+
+if (!about) {
+  throw new Error('Missing src/content/about.mdx content entry.');
+}
+
+const { Content, headings } = await render(about);
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-	<head><BaseHead title={`关于 | ${SITE_TITLE}`} description={SITE_DESCRIPTION} /></head>
-	<body>
-		<Header />
-		<main>
-			<div class="about-grid">
-				<aside class="identity card">
-					<div class="avatar" aria-hidden="true">我</div>
-					<p class="eyebrow">Hello there</p>
-					<h1>关于我</h1>
-					<p class="handle">@my-blog</p>
-					<div class="identity-note">正在持续学习、思考与写作。</div>
-				</aside>
-				<article class="story card">
-					<p class="eyebrow">About this place</p>
-					<h2>一个安静的个人发布空间</h2>
-					<div class="prose">
-						<p>你好，欢迎来到我的个人博客。</p>
-						<p>这里记录我的思考、学习笔记和生活片段。比起追赶更新频率，我更希望把真正值得留下的内容慢慢写清楚。</p>
-						<p>你可以将这里看作一座持续生长的小型数字花园：文章是路径，标签是路标，而每一次记录都会让它更完整一点。</p>
-					</div>
-					<div class="about-actions">
-						<a class="button primary" href="/blog">浏览文章</a>
-						<a class="button" href="/rss.xml">订阅 RSS</a>
-					</div>
-				</article>
-				<section class="principles card">
-					<p class="eyebrow">What matters</p>
-					<div class="principle-list">
-						<div><span>01</span><strong>保持好奇</strong><p>对未知多问一个为什么。</p></div>
-						<div><span>02</span><strong>认真记录</strong><p>把模糊的感受写成清晰的文字。</p></div>
-						<div><span>03</span><strong>慢慢积累</strong><p>让小小的进步最终连成路径。</p></div>
-					</div>
-				</section>
-			</div>
-		</main>
-		<Footer />
-	</body>
-</html>
-
-<style>
-	.about-grid {
-		display: grid;
-		grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.45fr);
-		grid-template-areas:
-			"identity story"
-			"principles principles";
-		gap: 22px;
-	}
-
-	.identity,
-	.story,
-	.principles {
-		padding: clamp(28px, 5vw, 48px);
-	}
-
-	.identity {
-		grid-area: identity;
-		text-align: right;
-	}
-
-	.avatar {
-		display: grid;
-		width: 126px;
-		height: 126px;
-		margin: 0 0 34px auto;
-		place-items: center;
-		border: 9px solid var(--surface-soft);
-		border-radius: 50%;
-		background: linear-gradient(145deg, var(--sand), var(--rose));
-		font-size: 2.2rem;
-		font-weight: 700;
-	}
-
-	.identity h1 {
-		font-size: 2.45rem;
-	}
-
-	.handle {
-		color: var(--ink-soft);
-	}
-
-	.identity-note {
-		margin-top: 36px;
-		padding: 14px;
-		border-radius: var(--radius-sm);
-		background: var(--mint);
-		color: var(--ink-soft);
-		font-size: 0.88rem;
-	}
-
-	.story {
-		grid-area: story;
-	}
-
-	.story h2 {
-		margin-bottom: 28px;
-	}
-
-	.story .prose > * {
-		max-width: none;
-	}
-
-	.about-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-		margin-top: 28px;
-	}
-
-	.principles {
-		grid-area: principles;
-		background: var(--sky);
-	}
-
-	.principle-list {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 16px;
-	}
-
-	.principle-list div {
-		padding: 18px;
-		border-radius: var(--radius-md);
-		background: color-mix(in srgb, var(--surface) 68%, transparent);
-	}
-
-	.principle-list span,
-	.principle-list strong {
-		display: block;
-	}
-
-	.principle-list span {
-		color: var(--accent-strong);
-		font-family: ui-monospace, monospace;
-		font-size: 0.72rem;
-	}
-
-	.principle-list strong {
-		margin: 12px 0 5px;
-		font-size: 1.1rem;
-	}
-
-	.principle-list p {
-		margin: 0;
-		color: var(--ink-soft);
-		font-size: 0.85rem;
-	}
-
-	@media (max-width: 760px) {
-		.about-grid {
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				"identity"
-				"story"
-				"principles";
-		}
-
-		.identity {
-			text-align: left;
-		}
-
-		.avatar {
-			margin-left: 0;
-		}
-
-		.principle-list {
-			grid-template-columns: 1fr;
-		}
-	}
-</style>
+<BlogArticle
+  post={about}
+  headings={headings}
+  sidebar={{ enable: false, ...about.data.sidebar }}
+  contentFont="ui"
+>
+  <Content />
+</BlogArticle>

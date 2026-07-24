@@ -1,149 +1,89 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { getSiteConfig, getTopNavLinks } from '../data/site';
 import HeaderLink from './HeaderLink.astro';
+import Icon from './Icon.astro';
+
+const { profile, site } = await getSiteConfig();
+const links = await getTopNavLinks();
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function withBase(href: string) {
+  if (href === '/') {
+    return `${basePath}/` || '/';
+  }
+
+  return `${basePath}${href.startsWith('/') ? href : `/${href}`}`;
+}
 ---
 
-<header class="site-header">
-	<nav aria-label="主导航">
-		<a class="brand" href="/" aria-label={`${SITE_TITLE}首页`}>
-			<span class="brand-mark" aria-hidden="true">✦</span>
-			<span>{SITE_TITLE}</span>
-		</a>
-		<div class="header-actions">
-			<div class="internal-links">
-				<HeaderLink href="/">首页</HeaderLink>
-				<HeaderLink href="/blog">文章</HeaderLink>
-				<HeaderLink href="/tags">标签</HeaderLink>
-				<HeaderLink href="/about">关于</HeaderLink>
-			</div>
-			<button class="theme-toggle" type="button" aria-label="切换深色模式">
-				<span class="theme-icon" aria-hidden="true">☾</span>
-			</button>
-		</div>
-	</nav>
+<header>
+  <nav>
+    <h2><a href={withBase('/')}>{site.title}</a></h2>
+    <div class="internal-links">
+      {links.map((link) => <HeaderLink href={link.href}>{link.label}</HeaderLink>)}
+    </div>
+    <div class="social-links">
+      <a href={profile.website} target="_blank" rel="noreferrer">
+        <span class="sr-only">Open website</span>
+        <Icon name="compass" size={18} />
+      </a>
+      <a href={profile.github} target="_blank" rel="noreferrer">
+        <span class="sr-only">Open GitHub profile</span>
+        <Icon name="github" size={18} />
+      </a>
+      <a href={`mailto:${profile.email}`}>
+        <span class="sr-only">Email</span>
+        <Icon name="mail" size={18} />
+      </a>
+    </div>
+  </nav>
 </header>
-
-<script>
-	const root = document.documentElement;
-	const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
-	const icon = toggle?.querySelector<HTMLElement>('.theme-icon');
-
-	function updateIcon() {
-		if (icon) icon.textContent = root.dataset.theme === 'dark' ? '☀' : '☾';
-	}
-
-	updateIcon();
-	toggle?.addEventListener('click', () => {
-		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-		root.dataset.theme = next;
-		localStorage.setItem('theme', next);
-		updateIcon();
-	});
-</script>
-
 <style>
-	.site-header {
-		position: sticky;
-		z-index: 20;
-		top: 0;
-		padding: 12px 20px;
-		border-bottom: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
-		background: color-mix(in srgb, var(--page) 82%, transparent);
-		backdrop-filter: blur(18px);
-	}
+  header {
+    margin: 0;
+    padding: 0 1em;
+    background: var(--paper-nav);
+    border-bottom: 1px solid var(--paper-line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  }
+  h2 {
+    margin: 0;
+    font-size: 1em;
+  }
 
-	nav {
-		display: flex;
-		width: min(var(--shell), 100%);
-		margin: 0 auto;
-		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
-	}
-
-	.brand,
-	.header-actions,
-	.internal-links {
-		display: flex;
-		align-items: center;
-	}
-
-	.brand {
-		gap: 10px;
-		color: var(--ink);
-		font-weight: 700;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.brand-mark {
-		display: grid;
-		width: 34px;
-		height: 34px;
-		place-items: center;
-		border-radius: 50%;
-		background: var(--mint);
-		color: var(--accent-strong);
-	}
-
-	.header-actions {
-		gap: 12px;
-	}
-
-	.internal-links {
-		gap: 4px;
-	}
-
-	.internal-links :global(a) {
-		padding: 0.48rem 0.72rem;
-		border-radius: 999px;
-		color: var(--ink-soft);
-		font-size: 0.88rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.internal-links :global(a:hover),
-	.internal-links :global(a.active) {
-		background: var(--surface);
-		color: var(--ink);
-	}
-
-	.theme-toggle {
-		display: grid;
-		width: 40px;
-		height: 40px;
-		padding: 0;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 50%;
-		background: var(--surface);
-		cursor: pointer;
-	}
-
-	.theme-toggle:hover {
-		background: var(--surface-soft);
-	}
-
-	@media (max-width: 640px) {
-		.site-header {
-			padding: 10px 12px;
-		}
-
-		.brand span:last-child {
-			display: none;
-		}
-
-		.header-actions {
-			gap: 6px;
-		}
-
-		.internal-links :global(a) {
-			padding-inline: 0.55rem;
-		}
-
-		.internal-links :global(a:first-child) {
-			display: none;
-		}
-	}
+  h2 a,
+  h2 a.active {
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  nav a {
+    padding: 1em 0.5em;
+    color: var(--paper-ink);
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+  }
+  nav a.active {
+    text-decoration: none;
+    border-bottom-color: var(--paper-accent);
+  }
+  .social-links,
+  .social-links a {
+    display: flex;
+  }
+  .social-links a {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  @media (max-width: 720px) {
+    .social-links {
+      display: none;
+    }
+  }
 </style>
