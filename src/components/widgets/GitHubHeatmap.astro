@@ -1,0 +1,234 @@
+---
+import { fetchGithubContributions } from '../../utils/github-contributions';
+import { getSiteConfig } from '../../data/site';
+
+const { profile, home } = await getSiteConfig();
+const login =
+  (profile.github && String(profile.github).match(/github\.com\/([^/?#]+)/i)?.[1]) ||
+  'Lhai0704';
+
+const data = await fetchGithubContributions(login);
+const profileUrl = `https://github.com/${login}`;
+
+const weekCount = home.latest?.heatmapWeeks ?? data.weeks;
+const days =
+  weekCount && data.days.length > weekCount * 7
+    ? data.days.slice(-(weekCount * 7))
+    : data.days;
+const weeks = Math.ceil(days.length / 7) || weekCount || data.weeks || 0;
+
+const displayActiveDays = days.filter((d) => d.count > 0 || d.level > 0).length;
+const displayTotal =
+  days.length === data.days.length
+    ? data.totalContributions
+    : days.reduce((sum, d) => sum + d.count, 0);
+---
+
+<article class="glass-card heatmap-card">
+  <div class="stats-row">
+    <div class="stat-item">
+      <strong>{data.error ? '—' : displayTotal}</strong>
+      <span>贡献</span>
+    </div>
+    <div class="stat-item">
+      <strong>{data.error ? '—' : displayActiveDays}</strong>
+      <span>活跃天</span>
+    </div>
+    <div class="stat-item">
+      <strong>
+        <a href={profileUrl} target="_blank" rel="noreferrer">@{login}</a>
+      </strong>
+      <span>GitHub</span>
+    </div>
+  </div>
+
+  {
+    data.error ? (
+      <p class="heatmap-error">
+        暂时无法加载 GitHub 贡献数据。可在 Cloudflare 配置 GITHUB_TOKEN
+        后重新部署。
+      </p>
+    ) : (
+      <div class="rhythm-grid" aria-label={`GitHub contributions for ${login}`}>
+        <div class="heatmap-cells" style={`--week-count: ${weeks};`}>
+          {days.map((day) => (
+            <span
+              class={`heatmap-cell level-${day.level}`}
+              title={`${day.date}: ${day.count} contributions`}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  <footer>
+    <span>Less</span>
+    {[0, 1, 2, 3, 4].map((level) => <i class={`heatmap-cell level-${level}`} />)}
+    <span>More</span>
+  </footer>
+</article>
+
+<style>
+  .heatmap-card {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .heatmap-card:hover {
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-item {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .stat-item strong {
+    color: var(--paper-ink);
+    font-size: 1.12rem;
+    line-height: 1;
+  }
+
+  .stat-item strong a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stat-item strong a:hover {
+    color: var(--paper-accent);
+  }
+
+  .stat-item span {
+    overflow: hidden;
+    color: var(--paper-ink-soft);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .heatmap-error {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--paper-line);
+    border-radius: 7px;
+    background: var(--paper-surface-muted);
+    color: var(--paper-ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .rhythm-grid {
+    --cell-size: 8px;
+    --cell-gap: 2.5px;
+    display: grid;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .heatmap-cells {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, var(--cell-size));
+    grid-auto-columns: var(--cell-size);
+    gap: var(--cell-gap);
+    width: calc(
+      (var(--cell-size) * var(--week-count)) + (var(--cell-gap) * (var(--week-count) - 1))
+    );
+    max-width: 100%;
+  }
+
+  .heatmap-cell {
+    display: block;
+    width: var(--cell-size);
+    height: var(--cell-size);
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 2.5px;
+    background: rgba(102, 125, 109, 0.12);
+    box-shadow: inset 0 0 0 1px var(--paper-line);
+  }
+
+  .level-0 {
+    background: rgba(102, 125, 109, 0.16);
+  }
+
+  .level-1 {
+    background: #dce8dc;
+  }
+
+  .level-2 {
+    background: #b9cbb9;
+  }
+
+  .level-3 {
+    background: #8fa58f;
+  }
+
+  .level-4 {
+    background: #667d6d;
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--paper-ink-faint);
+    font-size: 0.72rem;
+  }
+
+  footer .heatmap-cell {
+    --cell-size: 9px;
+  }
+
+  @media (max-width: 1180px) and (min-width: 821px) {
+    .rhythm-grid {
+      --cell-size: 8px;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .heatmap-card {
+      gap: 14px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .rhythm-grid {
+      --cell-gap: 2.5px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .heatmap-cells {
+      grid-template-rows: repeat(7, auto);
+      grid-auto-columns: minmax(0, 1fr);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .heatmap-cells .heatmap-cell {
+      width: 100%;
+      height: auto;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 1;
+    }
+  }
+</style>
