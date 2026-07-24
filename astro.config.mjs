@@ -6,8 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	// 首次部署成功后，替换为 https://你的项目.pages.dev 或自己的域名。
-	site: 'https://personal-blog.pages.dev',
+	site: 'https://personal-blog-8wd.pages.dev',
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
