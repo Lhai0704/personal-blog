@@ -6,61 +6,39 @@ Jimmy's Blog is a static Astro site. Production URL:
 
 ## Recommended Pages settings
 
-| Setting          | Value                 |
-| ---------------- | --------------------- |
-| Framework preset | **Astro** or **None** |
-| Install command  | `bun install`         |
-| Build command    | `bun run build`       |
-| Build output dir | `dist`                |
-| Root directory   | `/` (repo root)       |
-| Node.js version  | **22**                |
+| Setting          | Value                                      |
+| ---------------- | ------------------------------------------ |
+| Framework preset | **Astro** or **None**                      |
+| Install command  | `npm install` (default; uses package-lock) |
+| Build command    | `npm run build`                            |
+| Build output dir | `dist`                                     |
+| Root directory   | `/` (repo root)                            |
+| Node.js version  | **22**                                     |
 
-### Enable Bun on Cloudflare Pages
-
-Cloudflare Pages supports Bun. In the project **Settings → Environment variables** (or Build configuration), ensure Bun is used for install/build. Typical setup:
+Repo includes `.npmrc` with `legacy-peer-deps=true` and a committed `package-lock.json` so Cloudflare’s default **npm** install works.
 
 ```text
-Install command:  bun install
-Build command:    bun run build
+Install command:  npm install
+Build command:    npm run build
 Build output:     dist
 ```
 
-Set environment variable (if required by your Pages version):
+Environment variable:
 
 ```text
 NODE_VERSION=22
 ```
 
-Some accounts also use:
+### Optional: Bun on Cloudflare Pages
+
+If you prefer Bun:
 
 ```text
-BUN_VERSION=1.2.x
+Install command:  bun install
+Build command:    bun run build
 ```
 
-(adjust to a current stable Bun if the dashboard documents it).
-
-### If Bun is not available on the builder
-
-Prefer fixing Bun on Pages. Fallbacks:
-
-1. **Install Bun then use it**
-
-   ```text
-   Install command: npm install -g bun && bun install
-   Build command:   bun run build
-   ```
-
-2. **npm only** (generate a lockfile first if needed)
-   ```sh
-   # local once, if you need package-lock.json
-   npm install --package-lock-only
-   ```
-   ```text
-   Install command: npm ci
-   Build command:   npm run build
-   ```
-
-`package.json` `"build"` is `astro build`, so npm and bun both work for the production path.
+`package.json` `"build"` is `astro build`, so either package manager works.
 
 ## Environment variables
 
